@@ -7,7 +7,7 @@ loadEnvFile(import.meta.url);
 // ─── Keys (must match handler cache keys exactly) ───
 const KEYS = {
   energyPrices: 'economic:energy:v1:all',
-  energyCapacity: 'economic:capacity:v1:SUN,WND,COL:20',
+  energyCapacity: 'economic:capacity:v1:COL,SUN,WND:20',
   macroSignals: 'economic:macro-signals:v1',
 };
 
