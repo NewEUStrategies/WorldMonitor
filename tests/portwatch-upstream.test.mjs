@@ -94,6 +94,25 @@ describe('PortWatch relay seed loop', () => {
     assert.match(relaySrc, /timestamp '/);
     assert.doesNotMatch(relaySrc, /date >= \$\{sinceEpoch\}/);
   });
+
+  it('pwEpochToTimestamp preserves full UTC hours/minutes/seconds', () => {
+    // Extract and evaluate the function from relay source
+    const fnMatch = relaySrc.match(/function pwEpochToTimestamp\(epochMs\)\s*\{[\s\S]*?^}/m);
+    assert.ok(fnMatch, 'pwEpochToTimestamp function not found in relay source');
+    const fn = new Function('epochMs', fnMatch[0].replace(/^function pwEpochToTimestamp\(epochMs\)\s*\{/, '').replace(/}$/, ''));
+
+    // 2026-03-14 15:30:45 UTC
+    const epoch = Date.UTC(2026, 2, 14, 15, 30, 45);
+    const result = fn(epoch);
+    assert.equal(result, "timestamp '2026-03-14 15:30:45'");
+
+    // midnight should show 00:00:00
+    const midnight = Date.UTC(2026, 0, 1, 0, 0, 0);
+    assert.equal(fn(midnight), "timestamp '2026-01-01 00:00:00'");
+
+    // must NOT hardcode 00:00:00
+    assert.doesNotMatch(relaySrc.match(/function pwEpochToTimestamp[\s\S]*?^}/m)[0], /00:00:00/);
+  });
 });
 
 describe('classifyVesselType', () => {
